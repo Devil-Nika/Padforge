@@ -30,9 +30,22 @@ fn command(
     command
 }
 
+/// True when CAP_NET_ADMIN (12) and CAP_NET_RAW (13) are effective, as when a
+/// service grants them as ambient capabilities to an unprivileged user.
+fn has_bluetooth_capabilities() -> bool {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find_map(|l| l.strip_prefix("CapEff:"))
+                .and_then(|v| u64::from_str_radix(v.trim(), 16).ok())
+        })
+        .is_some_and(|caps| caps & (1 << 12) != 0 && caps & (1 << 13) != 0)
+}
+
 pub(crate) fn elevate() -> io::Result<()> {
     // SAFETY: geteuid takes no arguments, has no preconditions and always succeeds.
-    if unsafe { libc::geteuid() } == 0 {
+    if unsafe { libc::geteuid() } == 0 || has_bluetooth_capabilities() {
         return Ok(());
     }
     Err(command(
