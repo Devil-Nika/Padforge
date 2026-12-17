@@ -57,6 +57,7 @@ fn state(s: &Value) -> ns2pro_proto::InputState {
         accel: [field(s, "AccelX"), field(s, "AccelY"), field(s, "AccelZ")],
         gyro: [field(s, "GyroX"), field(s, "GyroY"), field(s, "GyroZ")],
         battery_level: field(s, "BatteryLevel"),
+        battery_mv: 0,
         charging: s["Charging"].as_bool().unwrap(),
         external_power: s["ExternalPower"].as_bool().unwrap(),
     }

@@ -7,6 +7,10 @@ pub mod cache;
 pub mod channels;
 pub mod cli;
 pub mod controller;
+#[cfg(target_os = "linux")]
+pub mod gamepad;
+#[cfg(target_os = "linux")]
+pub mod manager;
 pub mod session;
 pub mod stats;
 mod sync;

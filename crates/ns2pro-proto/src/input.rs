@@ -181,6 +181,8 @@ pub struct InputState {
     pub gyro: [i16; 3],
     /// 0..=9.
     pub battery_level: u8,
+    /// Raw battery voltage in millivolts; 0 when the report did not carry it.
+    pub battery_mv: u16,
     /// The battery is charging.
     pub charging: bool,
     /// Reported to the host as external power; [`parse_common_report`] always sets it.
@@ -197,6 +199,7 @@ impl Default for InputState {
             accel: [0; 3],
             gyro: [0; 3],
             battery_level: BATTERY_MAX,
+            battery_mv: 0,
             charging: false,
             external_power: true,
         }
@@ -246,6 +249,7 @@ pub fn parse_common_report(
             )]
             let level = level as u8;
             state.battery_level = level;
+            state.battery_mv = u16::from_le_bytes([low, high]);
             state.external_power = true;
         }
     }

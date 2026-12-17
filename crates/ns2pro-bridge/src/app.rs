@@ -94,6 +94,22 @@ async fn run_session<B: crate::ble::Bluetooth>(
 /// session; a clean shutdown returns `Ok`.
 pub async fn run(options: Options) -> Result<(), AppError> {
     let (_guard, bluetooth) = platform::initialize().await?;
+    #[cfg(target_os = "linux")]
+    if options.output == "gamepad" && !options.bt_smoke_test {
+        let bluetooth = std::rc::Rc::new(bluetooth);
+        let cancel = CancellationToken::new();
+        let shutdown = platform::shutdown().map_err(|e| AppError::Platform(e.to_string()))?;
+        let stop = async {
+            shutdown.await;
+            cancel.cancel();
+        };
+        let result = tokio::select! {
+            r = crate::manager::run(bluetooth.clone(), options, cancel.clone()) => r,
+            () = stop => Ok(()),
+        };
+        platform::close(&bluetooth).await;
+        return result.map_err(AppError::from);
+    }
     let result = async {
         if options.bt_smoke_test {
             // Boxed once at startup: the smoke test and session futures are tens of KiB.

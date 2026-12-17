@@ -103,9 +103,20 @@ impl Management {
         Self::scan_with(Self::open()?, index, target, cancel, duration).await
     }
     async fn scan_with(
-        mut m: Self,
+        m: Self,
         index: u16,
         target: Option<Address>,
+        cancel: CancellationToken,
+        duration: Duration,
+    ) -> Result<Option<Discovered>, BleError> {
+        Self::scan_filtered(m, index, &move |a, _| target.is_none_or(|t| t == a), cancel, duration)
+            .await
+    }
+    /// Scans until an advertisement that `accept` approves, or `duration` elapses.
+    pub(super) async fn scan_filtered(
+        mut m: Self,
+        index: u16,
+        accept: &(dyn Fn(Address, ns2pro_proto::advertisement::AdvertisementMode) -> bool + Sync),
         cancel: CancellationToken,
         duration: Duration,
     ) -> Result<Option<Discovered>, BleError> {
@@ -141,10 +152,9 @@ impl Management {
                     let mgmt::AddressType::Le(address_type) = found.device.address_type else {
                         continue;
                     };
-                    if target.is_some_and(|a| a != found.device.address) {
-                        continue;
-                    }
-                    if mgmt::controller_advertisement(found.eir)?.is_some() {
+                    if let Some(mode) = mgmt::controller_advertisement(found.eir)?
+                        && accept(found.device.address, mode)
+                    {
                         return Ok(Some(Discovered {
                             address: found.device.address,
                             address_type,

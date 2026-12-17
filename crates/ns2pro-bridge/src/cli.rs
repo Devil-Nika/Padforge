@@ -38,6 +38,16 @@ pub struct Options {
     /// Log level: trace, debug, info, warn, error or off; `RUST_LOG` takes precedence
     #[arg(long, default_value = "info",value_parser=parse_level)]
     pub log_level: String,
+    /// Where input goes: `gamepad` (standard system gamepad, works in any game)
+    /// or `usb` (virtual wired Pro Controller, for Steam Input)
+    #[arg(long, default_value = "gamepad", value_parser = ["gamepad", "usb"])]
+    pub output: String,
+    /// Directory for the list of known controllers (gamepad mode)
+    #[arg(long, default_value = "/var/lib/padlink")]
+    pub state_dir: PathBuf,
+    /// Live status file read by the tray (gamepad mode)
+    #[arg(long, default_value = "/run/padlink/status.json")]
+    pub status_file: PathBuf,
     /// Hidden: scan briefly to check Bluetooth access, then exit.
     #[arg(long, hide = true)]
     pub bt_smoke_test: bool,

@@ -54,6 +54,63 @@ impl LinuxBluetooth {
         self.scans.close();
         self.scans.wait().await;
     }
+    /// Scans for up to `duration` for an advertisement that `accept` approves.
+    ///
+    /// # Errors
+    ///
+    /// When discovery cannot be started.
+    pub async fn scan_matching(
+        &self,
+        accept: impl Fn(Address, ns2pro_proto::advertisement::AdvertisementMode) -> bool + Sync + 'static,
+        duration: Duration,
+    ) -> Result<Option<Discovered>, BleError> {
+        let cancel = self.shutdown.child_token();
+        let _guard = cancel.clone().drop_guard();
+        let m = Management::open()?;
+        Management::scan_filtered(m, self.index, &accept, cancel, duration).await
+    }
+
+    /// Calls `on_disconnect(address, hci_reason)` for every LE disconnection on this
+    /// adapter until the socket fails. Purely observational.
+    ///
+    /// # Errors
+    ///
+    /// When the HCI socket cannot be opened or read.
+    pub async fn watch_disconnects(
+        &self,
+        mut on_disconnect: impl FnMut(Address, u8),
+    ) -> Result<(), BleError> {
+        let events = socket::Socket::hci(self.index)?;
+        let mut handles = std::collections::HashMap::<u16, Address>::new();
+        let mut p = [0u8; 300];
+        loop {
+            let n = events.recv(&mut p).await?;
+            let Some(event) = p.get(..n) else { continue };
+            // [0x04 event packet, code, length, parameters...]
+            match event {
+                [0x04, 0x05, _, 0x00, h0, h1, reason, ..] => {
+                    let handle = u16::from_le_bytes([*h0, *h1]) & 0x0fff;
+                    if let Some(address) = handles.remove(&handle) {
+                        on_disconnect(address, *reason);
+                    }
+                }
+                // LE Connection Complete (0x01) and Enhanced (0x0A): status, handle, role, type, address.
+                [0x04, 0x3e, _, 0x01 | 0x0a, 0x00, h0, h1, _, _, a @ ..] if a.len() >= 6 => {
+                    let mut raw = [0u8; 6];
+                    if let Some(src) = a.get(..6) {
+                        raw.copy_from_slice(src);
+                    }
+                    raw.reverse();
+                    handles.insert(
+                        u16::from_le_bytes([*h0, *h1]) & 0x0fff,
+                        Address::from_be_bytes(raw),
+                    );
+                }
+                _ => {}
+            }
+        }
+    }
+
     /// Runs a short discovery to prove management access works.
     ///
     /// # Errors
