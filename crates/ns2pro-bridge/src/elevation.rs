@@ -30,7 +30,7 @@ fn command(
     command
 }
 
-/// True when CAP_NET_ADMIN (12) and CAP_NET_RAW (13) are effective, as when a
+/// True when `CAP_NET_ADMIN` (12) and `CAP_NET_RAW` (13) are effective, as when a
 /// service grants them as ambient capabilities to an unprivileged user.
 fn has_bluetooth_capabilities() -> bool {
     std::fs::read_to_string("/proc/self/status")

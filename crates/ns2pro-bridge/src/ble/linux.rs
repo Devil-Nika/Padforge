@@ -61,7 +61,9 @@ impl LinuxBluetooth {
     /// When discovery cannot be started.
     pub async fn scan_matching(
         &self,
-        accept: impl Fn(Address, ns2pro_proto::advertisement::AdvertisementMode) -> bool + Sync + 'static,
+        accept: impl Fn(Address, ns2pro_proto::advertisement::AdvertisementMode) -> bool
+        + Sync
+        + 'static,
         duration: Duration,
     ) -> Result<Option<Discovered>, BleError> {
         let cancel = self.shutdown.child_token();

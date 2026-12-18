@@ -109,8 +109,14 @@ impl Management {
         cancel: CancellationToken,
         duration: Duration,
     ) -> Result<Option<Discovered>, BleError> {
-        Self::scan_filtered(m, index, &move |a, _| target.is_none_or(|t| t == a), cancel, duration)
-            .await
+        Self::scan_filtered(
+            m,
+            index,
+            &move |a, _| target.is_none_or(|t| t == a),
+            cancel,
+            duration,
+        )
+        .await
     }
     /// Scans until an advertisement that `accept` approves, or `duration` elapses.
     pub(super) async fn scan_filtered(

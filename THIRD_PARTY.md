@@ -15,4 +15,6 @@ C# implementation, informed by
 Native Windows driver wire layouts follow
 [usbip-win2](https://github.com/vadimgrn/usbip-win2) released ABIs v0.9.6.1–v0.9.8.1.
 
+padlink is based on [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge) by Harvey (Cookiekira) and contributors, GPL-3.0-or-later.
+
 This project is GPL-3.0-or-later; see [LICENSE.txt](LICENSE.txt).

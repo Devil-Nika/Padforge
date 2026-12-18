@@ -5,9 +5,10 @@ set -eu
 user=${SUDO_USER:?ejecutar con sudo}
 home=$(getent passwd "$user" | cut -d: -f6)
 here=$(cd "$(dirname "$0")" && pwd)
-bin="$home/padlink/target/release/ns2pro-bridge"
+repo=$(cd "$here/../.." && pwd)
+bin="$repo/target/release/ns2pro-bridge"
 tray="$here/padlink-tray.py"
-[ -x "$bin" ] || { echo "Falta compilar: $bin"; exit 1; }
+[ -x "$bin" ] || { echo "Falta compilar: cargo build --release (esperaba $bin)"; exit 1; }
 
 subst() { sed -e "s|@USER@|$user|g" -e "s|@BIN@|$bin|g" -e "s|@TRAY@|$tray|g" "$1"; }
 

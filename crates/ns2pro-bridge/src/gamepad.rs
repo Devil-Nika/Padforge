@@ -1,6 +1,8 @@
-//! Linux uinput gamepad: exposes the controller as a Nintendo Switch Pro Controller
-//! (057e:2009), an identity that SDL and Steam already map completely. Their built-in
-//! entry for the Switch 2 id (057e:2069) expects a different layout and breaks ZR.
+//! Linux uinput gamepad.
+//!
+//! Exposes the controller as a Nintendo Switch Pro Controller (057e:2009), an identity
+//! that SDL and Steam already map completely. Their built-in entry for the Switch 2 id
+//! (057e:2069) expects a different layout and breaks ZR.
 #![expect(
     unsafe_code,
     clippy::as_conversions,
@@ -209,9 +211,21 @@ impl Gamepad {
             }
         };
         abs(ABS_X, axis(state.left_stick.x), axis(previous.left_stick.x));
-        abs(ABS_Y, -axis(state.left_stick.y), -axis(previous.left_stick.y));
-        abs(ABS_RX, axis(state.right_stick.x), axis(previous.right_stick.x));
-        abs(ABS_RY, -axis(state.right_stick.y), -axis(previous.right_stick.y));
+        abs(
+            ABS_Y,
+            -axis(state.left_stick.y),
+            -axis(previous.left_stick.y),
+        );
+        abs(
+            ABS_RX,
+            axis(state.right_stick.x),
+            axis(previous.right_stick.x),
+        );
+        abs(
+            ABS_RY,
+            -axis(state.right_stick.y),
+            -axis(previous.right_stick.y),
+        );
         let hat = |s: &InputState, neg, pos| {
             i32::from(s.buttons.contains(pos)) - i32::from(s.buttons.contains(neg))
         };

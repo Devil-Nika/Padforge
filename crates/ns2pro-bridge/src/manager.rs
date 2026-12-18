@@ -1,5 +1,14 @@
 //! Multi-controller supervisor: up to four players, each with its own standard
 //! gamepad, player LEDs, battery and connection state, published for the tray.
+#![allow(
+    clippy::indexing_slicing,
+    reason = "slot and LED tables have MAX_PLAYERS entries and every index comes from them"
+)]
+#![allow(
+    clippy::too_many_arguments,
+    clippy::too_many_lines,
+    reason = "one connection task and one scanner loop, each a single linear flow"
+)]
 use crate::{
     ble::{Bluetooth, Discovered, linux::LinuxBluetooth},
     channels::Channels,
@@ -179,7 +188,11 @@ fn write_status(path: &Path, state: &State, scanning: bool) {
                 player: i + 1,
                 address: s.address.to_string(),
                 state: s.state,
-                battery_percent: if live { battery_percent(input.battery_mv) } else { None },
+                battery_percent: if live {
+                    battery_percent(input.battery_mv)
+                } else {
+                    None
+                },
                 battery_mv: if live { input.battery_mv } else { 0 },
                 charging: live && input.charging,
                 drops: s.drops,
@@ -219,13 +232,19 @@ async fn run_slot(
     known_file: Rc<Known>,
     cancel: CancellationToken,
 ) {
-    let Some(channels) = shared.borrow().slots[index].as_ref().map(|s| s.channels.clone()) else {
+    let Some(channels) = shared.borrow().slots[index]
+        .as_ref()
+        .map(|s| s.channels.clone())
+    else {
         return;
     };
     channels.leds.send_replace(PLAYER_LEDS[index]);
     let mut established = false;
     let result: Result<(), String> = async {
-        let link = bluetooth.connect(&target).await.map_err(|e| e.to_string())?;
+        let link = bluetooth
+            .connect(&target)
+            .await
+            .map_err(|e| e.to_string())?;
         let connection = Connection::new(link, &channels);
         let session = async {
             let mut controller = connection
@@ -233,7 +252,10 @@ async fn run_slot(
                 .await
                 .map_err(|e| e.to_string())?;
             if new_controller {
-                let host = bluetooth.adapter_address().await.map_err(|e| e.to_string())?;
+                let host = bluetooth
+                    .adapter_address()
+                    .await
+                    .map_err(|e| e.to_string())?;
                 let mut key = [0; 16];
                 let mut challenge = [0; 16];
                 getrandom::fill(&mut key).map_err(|e| e.to_string())?;
@@ -311,7 +333,10 @@ pub async fn run(
         known: known_file.load(&legacy),
         ..State::default()
     }));
-    tracing::info!(known = shared.borrow().known.len(), "padlink supervisor started");
+    tracing::info!(
+        known = shared.borrow().known.len(),
+        "padlink supervisor started"
+    );
     let status_path = options.status_file.clone();
     let scanning = Rc::new(std::cell::Cell::new(false));
 
@@ -376,7 +401,10 @@ pub async fn run(
                     let slots = s.slots.iter().flatten();
                     let connecting = slots.clone().any(|x| x.state == LinkState::Connecting);
                     let missing = slots.clone().any(|x| x.state == LinkState::Reconnecting);
-                    let connected = slots.clone().filter(|x| x.state == LinkState::Connected).count();
+                    let connected = slots
+                        .clone()
+                        .filter(|x| x.state == LinkState::Connected)
+                        .count();
                     let free = s.slots.iter().any(Option::is_none);
                     (connecting, missing, connected, free)
                 };
