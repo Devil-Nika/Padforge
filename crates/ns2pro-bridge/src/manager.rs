@@ -461,7 +461,7 @@ pub async fn run(
                 if created {
                     // The gamepad lives as long as the player slot, so games keep the same
                     // device (and player order) across reconnections.
-                    let name = "Nintendo Switch 2 Pro Controller";
+                    let name = "Nintendo Switch Pro Controller";
                     match Gamepad::create(name) {
                         Ok(pad) => {
                             let channels = shared.borrow().slots[index]

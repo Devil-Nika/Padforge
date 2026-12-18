@@ -1,6 +1,6 @@
-//! Linux uinput gamepad: exposes the controller exactly as the mainline kernel driver
-//! (hid-nintendo) exposes a wired Switch 2 Pro Controller, so native games, SDL,
-//! Wine/Proton and emulators see a Nintendo Pro Controller without Steam.
+//! Linux uinput gamepad: exposes the controller as a Nintendo Switch Pro Controller
+//! (057e:2009), an identity that SDL and Steam already map completely. Their built-in
+//! entry for the Switch 2 id (057e:2069) expects a different layout and breaks ZR.
 #![expect(
     unsafe_code,
     clippy::as_conversions,
@@ -38,10 +38,10 @@ const BTN_START: u16 = 0x13b;
 const BTN_MODE: u16 = 0x13c;
 const BTN_THUMBL: u16 = 0x13d;
 const BTN_THUMBR: u16 = 0x13e;
-const BTN_C: u16 = 0x132;
+const BTN_Z: u16 = 0x135;
 const BTN_TL2: u16 = 0x138;
 const BTN_TR2: u16 = 0x139;
-const KEY_RECORD: u16 = 0xa7;
+const BTN_TRIGGER_HAPPY1: u16 = 0x2c0;
 const BTN_GRIPL: u16 = 0x224;
 const BTN_GRIPR: u16 = 0x225;
 
@@ -83,27 +83,28 @@ struct UinputAbsSetup {
     absinfo: AbsInfo,
 }
 
-/// The kernel's `ns2_procon_mappings` (A = BTN_A, by label), except X and Y.
+/// Button codes for the Switch Pro identity, chosen against the SDL/Steam mapping
+/// for 057e:2009 (`a:b0,b:b1,y:b2,x:b3`): A and B by printed label, Y on the left
+/// and X on top by position. Codes above `BTN_THUMBR` must stay above it, or the
+/// button indices that mapping relies on would shift.
 const BUTTONS: [(Buttons, u16); 17] = [
     (Buttons::A, BTN_SOUTH),
     (Buttons::B, BTN_EAST),
-    // X and Y deliberately differ from the kernel table: SDL and games read
-    // BTN_NORTH (BTN_X) as the left button, where the Switch prints Y.
-    (Buttons::Y, BTN_NORTH),
-    (Buttons::X, BTN_WEST),
+    (Buttons::X, BTN_NORTH),
+    (Buttons::Y, BTN_WEST),
+    (Buttons::CAPTURE, BTN_Z),
     (Buttons::L, BTN_TL),
     (Buttons::R, BTN_TR),
+    (Buttons::ZL, BTN_TL2),
+    (Buttons::ZR, BTN_TR2),
     (Buttons::MINUS, BTN_SELECT),
     (Buttons::PLUS, BTN_START),
     (Buttons::HOME, BTN_MODE),
     (Buttons::LEFT_STICK, BTN_THUMBL),
     (Buttons::RIGHT_STICK, BTN_THUMBR),
-    (Buttons::ZL, BTN_TL2),
-    (Buttons::ZR, BTN_TR2),
-    (Buttons::CAPTURE, KEY_RECORD),
-    (Buttons::C, BTN_C),
     (Buttons::GL, BTN_GRIPL),
     (Buttons::GR, BTN_GRIPR),
+    (Buttons::C, BTN_TRIGGER_HAPPY1),
 ];
 
 /// A created uinput device; destroyed on drop.
@@ -141,10 +142,10 @@ impl Gamepad {
             ioctl(&file, UI_SET_KEYBIT, code.into())?;
         }
         let axes = [
-            (ABS_X, -32768, 32767, 32, 128),
-            (ABS_Y, -32768, 32767, 32, 128),
-            (ABS_RX, -32768, 32767, 32, 128),
-            (ABS_RY, -32768, 32767, 32, 128),
+            (ABS_X, -32767, 32767, 32, 128),
+            (ABS_Y, -32767, 32767, 32, 128),
+            (ABS_RX, -32767, 32767, 32, 128),
+            (ABS_RY, -32767, 32767, 32, 128),
             (ABS_HAT0X, -1, 1, 0, 0),
             (ABS_HAT0Y, -1, 1, 0, 0),
         ];
@@ -164,12 +165,12 @@ impl Gamepad {
             ioctl(&file, UI_ABS_SETUP, &raw const setup as libc::c_ulong)?;
         }
         let mut setup = UinputSetup {
-            // Identity of the wired controller (USB 057e:2069, bcdDevice 1.01).
+            // Identity hid-nintendo reports for a USB Switch Pro Controller.
             id: InputId {
                 bustype: BUS_USB,
                 vendor: 0x057e,
-                product: 0x2069,
-                version: 0x0101,
+                product: 0x2009,
+                version: 0x8111,
             },
             name: [0; 80],
             ff_effects_max: 0,
