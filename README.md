@@ -35,6 +35,11 @@ sincronización del control (arriba); las siguientes, apretá **Home**.
 
 Para quitarlo: `sudo sh packaging/linux/uninstall.sh`.
 
+## Estructura del código
+
+Todo el código está en `src/`, con estructura MVC (`model`, `view`, `controller`). Ver
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Cómo funciona
 
 El Pro Controller de Switch 2 no usa el emparejamiento Bluetooth normal: habla Bluetooth LE

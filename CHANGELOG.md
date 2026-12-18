@@ -9,3 +9,5 @@ Primera versión, basada en ns2pro-bridge 0.4.1.
 - Batería en porcentaje y aviso de batería baja.
 - Registro del motivo de cada desconexión Bluetooth.
 - Servicio de systemd sin root, ícono de bandeja y panel de estado.
+- Código reorganizado en un único paquete con estructura MVC dentro de `src/`
+  (`model`, `view`, `controller`); ver `docs/ARCHITECTURE.md`.

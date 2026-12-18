@@ -410,13 +410,13 @@ dependencies = [
 name = "ns2pro-bridge"
 version = "0.1.0"
 dependencies = [
+ "aes",
  "clap",
  "dirs",
  "futures",
  "getrandom",
+ "hex",
  "libc",
- "ns2pro-proto",
- "ns2pro-usb",
  "serde",
  "serde_json",
  "thiserror",
@@ -426,26 +426,6 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "windows",
-]
-
-[[package]]
-name = "ns2pro-proto"
-version = "0.1.0"
-dependencies = [
- "aes",
- "thiserror",
- "uuid",
-]
-
-[[package]]
-name = "ns2pro-usb"
-version = "0.1.0"
-dependencies = [
- "hex",
- "ns2pro-proto",
- "serde",
- "serde_json",
- "thiserror",
 ]
 
 [[package]]

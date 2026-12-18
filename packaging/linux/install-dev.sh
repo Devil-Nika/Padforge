@@ -7,7 +7,7 @@ home=$(getent passwd "$user" | cut -d: -f6)
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 bin="$repo/target/release/ns2pro-bridge"
-tray="$here/padlink-tray.py"
+tray="$repo/src/view/tray/main.py"
 [ -x "$bin" ] || { echo "Falta compilar: cargo build --release (esperaba $bin)"; exit 1; }
 
 subst() { sed -e "s|@USER@|$user|g" -e "s|@BIN@|$bin|g" -e "s|@TRAY@|$tray|g" "$1"; }
