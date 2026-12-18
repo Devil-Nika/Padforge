@@ -84,14 +84,14 @@ struct UinputAbsSetup {
 }
 
 /// Button codes for the Switch Pro identity, chosen against the SDL/Steam mapping
-/// for 057e:2009 (`a:b0,b:b1,y:b2,x:b3`): A and B by printed label, Y on the left
-/// and X on top by position. Codes above `BTN_THUMBR` must stay above it, or the
+/// for 057e:2009 (`a:b0,b:b1,y:b2,x:b3`): A, B, X and Y all by printed label,
+/// as confirmed by playing. Codes above `BTN_THUMBR` must stay above it, or the
 /// button indices that mapping relies on would shift.
 const BUTTONS: [(Buttons, u16); 17] = [
     (Buttons::A, BTN_SOUTH),
     (Buttons::B, BTN_EAST),
-    (Buttons::X, BTN_NORTH),
-    (Buttons::Y, BTN_WEST),
+    (Buttons::X, BTN_WEST),
+    (Buttons::Y, BTN_NORTH),
     (Buttons::CAPTURE, BTN_Z),
     (Buttons::L, BTN_TL),
     (Buttons::R, BTN_TR),
