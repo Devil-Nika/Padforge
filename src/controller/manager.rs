@@ -13,15 +13,14 @@ use crate::{
     controller::{connection::Connection, options::Options},
     model::{
         bluetooth::{Bluetooth, Discovered, linux::LinuxBluetooth},
+        cache::Known,
         channels::Channels,
-        disconnect::reason_text,
-        known::Known,
         output::gamepad::{self, Gamepad},
-        player::{LinkState, PLAYER_LEDS, Slot, State, unix_now},
+        player::{LinkState, PLAYER_LEDS, Slot, State, reason_text, unix_now},
         protocol::{Address, advertisement::AdvertisementMode},
         status::Status,
     },
-    view::status_file,
+    view,
 };
 use std::{cell::RefCell, rc::Rc, time::Duration};
 use tokio_util::sync::CancellationToken;
@@ -142,9 +141,8 @@ pub async fn run(
     cancel: CancellationToken,
 ) -> Result<(), crate::model::bluetooth::BleError> {
     let known_file = Rc::new(Known::new(options.state_dir.join("controllers.json")));
-    let legacy = options.cache_file().unwrap_or_default();
     let shared: Shared = Rc::new(RefCell::new(State {
-        known: known_file.load(&legacy),
+        known: known_file.load(),
         ..State::default()
     }));
     tracing::info!(
@@ -190,7 +188,7 @@ pub async fn run(
         let cancel = cancel.clone();
         async move {
             loop {
-                status_file::write(
+                view::write(
                     &status_path,
                     &Status::capture(&shared.borrow(), scanning.get()),
                 );
@@ -199,7 +197,7 @@ pub async fn run(
                     () = tokio::time::sleep(Duration::from_secs(1)) => {}
                 }
             }
-            status_file::remove(&status_path);
+            view::remove(&status_path);
         }
     };
 

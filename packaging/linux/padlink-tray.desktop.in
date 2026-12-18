@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=padlink
-Comment=Estado de los controles Bluetooth
-Exec=@TRAY@
-Icon=input-gaming
-Categories=Game;Settings;
-X-GNOME-Autostart-enabled=true

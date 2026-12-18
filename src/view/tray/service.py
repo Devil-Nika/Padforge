@@ -1,7 +1,28 @@
-"""Turns the systemd service on and off."""
+"""Talks to the padlink service: reads its status file and turns it on and off."""
+import json
+import os
 import subprocess
+import time
 
 UNIT = "padlink.service"
+STATUS = os.environ.get("PADLINK_STATUS", "/run/padlink/status.json")
+STALE_AFTER = 6
+
+
+STATUS = os.environ.get("PADLINK_STATUS", "/run/padlink/status.json")
+STALE_AFTER = 6
+
+
+def read_status():
+    try:
+        with open(STATUS) as f:
+            status = json.load(f)
+    except (OSError, ValueError):
+        return None
+    # El servicio reescribe el archivo cada segundo; si está viejo, no está corriendo.
+    if time.time() - status.get("updated_unix", 0) > STALE_AFTER:
+        return None
+    return status
 
 
 def run(verb):

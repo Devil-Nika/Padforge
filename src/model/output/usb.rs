@@ -4,9 +4,6 @@ pub use attachment::{Attachment, Error, Settings};
 pub mod server;
 pub mod session;
 
-#[cfg(windows)]
-pub mod usbip_win;
-#[cfg(target_os = "linux")]
 pub mod vhci;
 /// Failure attaching or detaching the virtual device.
 #[derive(Debug, thiserror::Error)]

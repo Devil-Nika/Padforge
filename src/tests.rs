@@ -6,5 +6,4 @@ mod golden;
 mod latency;
 mod lifecycle;
 mod session;
-#[cfg(target_os = "linux")]
 mod uinput_smoke;

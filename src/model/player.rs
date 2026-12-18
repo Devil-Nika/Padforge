@@ -1,4 +1,5 @@
-//! Players: up to four seats, each owned by one controller.
+//! Players: up to four seats, each owned by one controller, with their battery
+//! estimate and the meaning of their disconnections.
 #![allow(
     clippy::indexing_slicing,
     reason = "seat tables have MAX_PLAYERS entries and every index comes from them"
@@ -72,4 +73,73 @@ pub fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
+}
+
+// ---- Battery ----
+
+/// Approximate Li-ion state of charge from the cell voltage.
+#[must_use]
+pub fn battery_percent(mv: u16) -> Option<u8> {
+    const CURVE: [(u16, u8); 9] = [
+        (3300, 0),
+        (3500, 5),
+        (3600, 10),
+        (3700, 25),
+        (3750, 40),
+        (3800, 55),
+        (3900, 72),
+        (4000, 88),
+        (4100, 100),
+    ];
+    if mv == 0 {
+        return None;
+    }
+    let mut prev = CURVE[0];
+    if mv <= prev.0 {
+        return Some(0);
+    }
+    for point in CURVE {
+        if mv <= point.0 {
+            let span = u32::from(point.0 - prev.0);
+            let pos = u32::from(mv - prev.0);
+            let pct = u32::from(prev.1) + (u32::from(point.1 - prev.1) * pos) / span;
+            return u8::try_from(pct).ok();
+        }
+        prev = point;
+    }
+    Some(100)
+}
+
+// ---- Disconnections ----
+
+/// Human description of an HCI disconnect reason.
+#[must_use]
+pub const fn reason_text(reason: u8) -> &'static str {
+    match reason {
+        0x08 => "señal perdida (tiempo de supervisión agotado)",
+        0x13 => "el control cortó la conexión",
+        0x15 => "el control se apagó",
+        0x14 => "el control se quedó sin recursos",
+        0x16 => "la PC cortó la conexión",
+        0x22 => "el control dejó de responder (LL timeout)",
+        0x28 => "error de sincronización de canal (instant passed)",
+        0x3b => "parámetros de conexión rechazados",
+        0x3d => "error de integridad (MIC failure)",
+        0x3e => "no se pudo establecer la conexión",
+        _ => "motivo desconocido",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn battery_curve() {
+        assert_eq!(battery_percent(0), None);
+        assert_eq!(battery_percent(3200), Some(0));
+        assert_eq!(battery_percent(3800), Some(55));
+        assert_eq!(battery_percent(3850), Some(63));
+        assert_eq!(battery_percent(4200), Some(100));
+    }
 }

@@ -39,8 +39,7 @@ pub enum PreferenceOutcome {
     Refused,
     /// The outcome is unknown; the request may not even have been submitted.
     Unconfirmed,
-    /// On Linux, the controller reported the requested interval in effect; on
-    /// Windows, the preference request succeeded, which fixes no interval.
+    /// The controller reported the requested interval in effect.
     Confirmed,
 }
 
@@ -124,7 +123,4 @@ pub trait GattLink: 'static {
     fn close(&self) -> impl Future<Output = ()>;
 }
 
-#[cfg(target_os = "linux")]
 pub mod linux;
-#[cfg(windows)]
-pub mod windows;

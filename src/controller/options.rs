@@ -10,7 +10,7 @@ use std::path::PathBuf;
 )]
 #[command(version, about = "Native Switch 2 Pro BLE to USB bridge")]
 pub struct Options {
-    /// USB/IP listen address (HOST:PORT) for manual Linux and Windows serving
+    /// USB/IP listen address (HOST:PORT) for manual serving
     #[arg(long, default_value = "localhost:3241", value_parser=parse_usb_addr)]
     pub usb_addr: String,
     /// Controller address; overrides cache and discovery selection
@@ -25,8 +25,7 @@ pub struct Options {
     /// Remove the cached selection before reconnect supervision
     #[arg(long)]
     pub forget_device: bool,
-    /// Controller cache file [default: /var/lib/ns2pro-bridge/controller-cache.json on
-    /// Linux, ns2pro-bridge\controller-cache.json under the local app data folder on Windows]
+    /// Controller cache file for `--output usb` [default: /var/lib/ns2pro-bridge/controller-cache.json]
     #[arg(long)]
     pub cache_file: Option<PathBuf>,
     /// Serve TCP USB/IP for manual/remote clients without attaching
@@ -53,31 +52,12 @@ pub struct Options {
     pub bt_smoke_test: bool,
 }
 impl Options {
-    /// The explicit `--cache-file`, or the platform default.
-    ///
-    /// # Errors
-    ///
-    /// On Windows, when the local application data folder cannot be resolved.
-    pub fn cache_file(&self) -> std::io::Result<PathBuf> {
-        if let Some(path) = &self.cache_file {
-            return Ok(path.clone());
-        }
-        #[cfg(target_os = "linux")]
-        {
-            Ok(PathBuf::from(
-                "/var/lib/ns2pro-bridge/controller-cache.json",
-            ))
-        }
-        #[cfg(windows)]
-        {
-            dirs::data_local_dir()
-                .map(|dir| dir.join("ns2pro-bridge/controller-cache.json"))
-                .ok_or_else(|| {
-                    std::io::Error::other(
-                        "cannot resolve the local app data folder; pass --cache-file",
-                    )
-                })
-        }
+    /// The explicit `--cache-file`, or the default location.
+    #[must_use]
+    pub fn cache_file(&self) -> PathBuf {
+        self.cache_file
+            .clone()
+            .unwrap_or_else(|| PathBuf::from("/var/lib/ns2pro-bridge/controller-cache.json"))
     }
 }
 fn parse_flags(s: &str) -> Result<u8, String> {
@@ -120,24 +100,13 @@ mod tests {
     #[test]
     fn cache_default_and_override() {
         let defaults = Options::try_parse_from(["bridge"]).unwrap();
-        #[cfg(target_os = "linux")]
         assert_eq!(
-            defaults.cache_file().unwrap(),
+            defaults.cache_file(),
             PathBuf::from("/var/lib/ns2pro-bridge/controller-cache.json")
-        );
-        #[cfg(windows)]
-        assert_eq!(
-            defaults.cache_file().unwrap(),
-            dirs::data_local_dir()
-                .unwrap()
-                .join("ns2pro-bridge/controller-cache.json")
         );
         let options =
             Options::try_parse_from(["bridge", "--cache-file", "/tmp/controller.json"]).unwrap();
-        assert_eq!(
-            options.cache_file().unwrap(),
-            PathBuf::from("/tmp/controller.json")
-        );
+        assert_eq!(options.cache_file(), PathBuf::from("/tmp/controller.json"));
     }
     #[test]
     fn defaults_and_flags() {

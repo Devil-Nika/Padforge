@@ -1,4 +1,4 @@
-//! Descriptor bytes ported from VIIPER (GPL-3.0), golden exports retained in crates/ns2pro-usb/tests/fixtures/viiper.
+//! Descriptor bytes ported from VIIPER (GPL-3.0), golden exports retained in `model/virtual_usb/fixtures/viiper`.
 /// USB device descriptor: VID 057E, PID 2069, USB 2.0.
 pub const DEVICE_DESC: &[u8] = &[
     18, 1, 0, 2, 239, 2, 1, 64, 126, 5, 105, 32, 0, 2, 1, 2, 3, 1,

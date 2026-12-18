@@ -4,9 +4,10 @@ import time
 import gi
 
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk
 
-from theme import STATE_TEXT
+from style import STATE_TEXT
 
 
 class Panel(Gtk.Window):

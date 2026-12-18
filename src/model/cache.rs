@@ -1,4 +1,5 @@
-//! Remembers the last controller so later runs target it. A fresh advertisement
+//! Remembers controllers between runs: the last one used (`--output usb`), and
+//! every controller padlink has paired (`--output gamepad`). A fresh advertisement
 //! is still required before connecting.
 use crate::model::protocol::Address;
 use serde::{Deserialize, Serialize};
@@ -120,11 +121,45 @@ impl Selection<'_> {
     }
 }
 fn replace(from: &Path, to: &Path) -> io::Result<()> {
-    #[cfg(windows)]
-    if to.exists() {
-        std::fs::remove_file(to)?;
-    }
     std::fs::rename(from, to)
+}
+
+/// The list of controllers padlink has paired, kept in a small JSON file.
+#[derive(Debug)]
+pub struct Known(PathBuf);
+impl Known {
+    /// A list stored at `path`; nothing is read until [`Known::load`].
+    #[must_use]
+    pub const fn new(path: PathBuf) -> Self {
+        Self(path)
+    }
+
+    /// The saved controllers; a missing or unreadable file is an empty list.
+    #[must_use]
+    pub fn load(&self) -> Vec<Address> {
+        std::fs::read(&self.0)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok())
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|s| s.parse().ok())
+            .collect()
+    }
+    /// Replaces the saved list; a failure is logged, not fatal.
+    pub fn save(&self, known: &[Address]) {
+        let list: Vec<String> = known.iter().map(ToString::to_string).collect();
+        let result = (|| {
+            if let Some(parent) = self.0.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            let tmp = self.0.with_extension("tmp");
+            std::fs::write(&tmp, serde_json::to_vec_pretty(&list)?)?;
+            std::fs::rename(&tmp, &self.0)
+        })();
+        if let Err(error) = result {
+            tracing::warn!(%error, "could not save known controllers");
+        }
+    }
 }
 
 #[cfg(test)]

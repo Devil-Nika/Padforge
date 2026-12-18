@@ -11,6 +11,9 @@
 //!
 //! Dependencies only point one way: `controller` → `view` → `model`.
 
+#[cfg(not(target_os = "linux"))]
+compile_error!("padlink only runs on Linux");
+
 pub mod controller;
 pub mod model;
 pub mod view;

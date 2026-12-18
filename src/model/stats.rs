@@ -147,7 +147,7 @@ pub async fn diagnostics(
     loop {
         tokio::select! {
             () = cancel.cancelled() => return,
-            _ = tick.tick() => crate::model::sync::lock(&channels.stats).log(),
+            _ = tick.tick() => crate::model::lock(&channels.stats).log(),
         }
     }
 }

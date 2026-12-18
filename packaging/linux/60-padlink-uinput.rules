@@ -1,2 +1,0 @@
-# padlink crea mandos virtuales: el grupo input puede usar uinput.
-KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660"

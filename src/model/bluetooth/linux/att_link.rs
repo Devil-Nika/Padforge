@@ -45,7 +45,7 @@ impl Shared {
     fn close(&self) {
         self.closed.cancel();
         self.socket.shutdown();
-        crate::model::sync::lock(&self.pending).take();
+        crate::model::lock(&self.pending).take();
     }
     async fn transact(&self, p: &[u8]) -> Result<Vec<u8>, LinkError> {
         // A cancelled or timed out ATT transaction poisons this untagged protocol.
@@ -60,7 +60,7 @@ impl Shared {
         }
         let _transaction = self.transaction.lock().await;
         let (tx, rx) = oneshot::channel();
-        *crate::model::sync::lock(&self.pending) = Some(tx);
+        *crate::model::lock(&self.pending) = Some(tx);
         let mut guard = Guard(self, true);
         self.send(p).await?;
         let result = tokio::select! {
@@ -133,7 +133,7 @@ impl AttLink {
 impl Drop for AttLink {
     fn drop(&mut self) {
         self.shared.close();
-        let reader = crate::model::sync::lock(&self.reader).take();
+        let reader = crate::model::lock(&self.reader).take();
         if let Some(task) = reader {
             task.abort();
         }
@@ -162,7 +162,7 @@ impl GattLink for AttLink {
             .cccd
             .ok_or_else(|| LinkError::Platform(format!("missing CCCD {c:?}")))?;
         {
-            let mut sinks = crate::model::sync::lock(&self.shared.sinks);
+            let mut sinks = crate::model::lock(&self.shared.sinks);
             sinks.retain(|(handle, _)| *handle != h.value);
             sinks.push((h.value, sink));
         }
@@ -185,7 +185,7 @@ impl GattLink for AttLink {
     }
     async fn close(&self) {
         self.shared.close();
-        let task = crate::model::sync::lock(&self.reader).take();
+        let task = crate::model::lock(&self.reader).take();
         if let Some(task) = task {
             let _ = task.await;
         }
@@ -221,7 +221,7 @@ async fn read_loop(shared: &Shared) {
                 indication,
             } => {
                 {
-                    let mut sinks = crate::model::sync::lock(&shared.sinks);
+                    let mut sinks = crate::model::lock(&shared.sinks);
                     if let Some((_, sink)) = sinks.iter_mut().find(|(h, _)| *h == handle) {
                         sink(value);
                     }
@@ -241,7 +241,7 @@ async fn read_loop(shared: &Shared) {
                 Some(att::error_response(opcode, handle, att::REQUEST_NOT_SUPPORTED).to_vec())
             }
             Packet::Response(p) => {
-                let pending = crate::model::sync::lock(&shared.pending).take();
+                let pending = crate::model::lock(&shared.pending).take();
                 if let Some(tx) = pending {
                     let _ = tx.send(p.to_vec());
                 } else {

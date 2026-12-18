@@ -1,9 +1,5 @@
 //! A read-only snapshot of the players for the view to show.
-use crate::model::{
-    battery,
-    disconnect::reason_text,
-    player::{LinkState, State, unix_now},
-};
+use crate::model::player::{LinkState, State, battery_percent, reason_text, unix_now};
 use serde::Serialize;
 
 /// One seat as shown to the user.
@@ -61,7 +57,7 @@ impl Status {
                     address: s.address.to_string(),
                     state: s.state,
                     battery_percent: if live {
-                        battery::percent(input.battery_mv)
+                        battery_percent(input.battery_mv)
                     } else {
                         None
                     },

@@ -15,8 +15,7 @@ pub enum Error {
     /// Attaching or releasing the virtual device failed.
     Attach(AttachError),
 }
-/// The virtual USB device's transport: a USB/IP listener, the Linux vhci driver,
-/// or usbip-win2.
+/// The virtual USB device's transport: a USB/IP listener or the Linux vhci driver.
 #[derive(Debug)]
 pub struct Attachment {
     mode: Mode,
@@ -25,11 +24,7 @@ pub struct Attachment {
 enum Mode {
     /// Serve TCP USB/IP for manual or remote clients without attaching.
     Manual(TcpListener),
-    #[cfg(target_os = "linux")]
     Vhci,
-    /// usbip-win2 imports from this bridge's own TCP listener.
-    #[cfg(windows)]
-    UsbipWin(TcpListener),
 }
 async fn listen(address: &str) -> Result<TcpListener, Error> {
     let listener = TcpListener::bind(address).await.map_err(Error::Setup)?;
@@ -57,13 +52,10 @@ impl Attachment {
         let mode = if settings.manual {
             Mode::Manual(listen(&settings.addr).await?)
         } else {
-            #[cfg(target_os = "linux")]
             {
                 super::vhci::ensure_loaded().map_err(Error::Setup)?;
                 Mode::Vhci
             }
-            #[cfg(windows)]
-            Mode::UsbipWin(listen(&settings.addr).await?)
         };
         Ok(Self { mode })
     }
@@ -95,13 +87,7 @@ impl Attachment {
                 transport?;
                 drained
             }
-            #[cfg(target_os = "linux")]
             Mode::Vhci => run_attached(super::vhci::Adapter, channels, cancel, drain).await,
-            #[cfg(windows)]
-            Mode::UsbipWin(listener) => {
-                let adapter = super::usbip_win::Adapter { listener };
-                run_attached(adapter, channels, cancel, drain).await
-            }
         }
     }
 }
@@ -114,7 +100,7 @@ pub(super) trait LeaseAdapter {
         &self,
         cancel: &CancellationToken,
     ) -> Result<(Self::Lease, Option<Self::Transport>), AttachError>;
-    // None serves during attach (Windows), or waits for the attached stream (Linux).
+    // Waits for the attached stream.
     async fn serve(
         &self,
         transport: Option<Self::Transport>,
@@ -180,11 +166,8 @@ async fn run_attached<A: LeaseAdapter, E: From<Error>>(
         return drained;
     }
     transport?;
-    // Preserve platform error precedence when both application drain and detach fail.
-    #[cfg(windows)]
-    detached?;
+    // When both the application drain and the detach fail, report the drain.
     drained?;
-    #[cfg(not(windows))]
     detached?;
     Ok(())
 }
@@ -214,7 +197,6 @@ async fn wait_for_identity(channels: &Channels, cancel: &CancellationToken) -> b
     }
 }
 
-#[cfg(any(target_os = "linux", test))]
 pub(super) async fn attached_transport<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
     stream: S,
     channels: &Channels,

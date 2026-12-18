@@ -91,7 +91,7 @@ pub async fn serve_urbs<S: AsyncRead + AsyncWrite + Unpin>(
             effects.replies.clear();
         }
         if let Some((seq, completions, keepalives)) = effects.take_completion_stats() {
-            crate::model::sync::lock(&channels.stats).completion(seq, completions, keepalives);
+            crate::model::lock(&channels.stats).completion(seq, completions, keepalives);
         }
         for output in effects.outputs.drain(..) {
             channels.output(output);

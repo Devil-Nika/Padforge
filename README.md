@@ -16,56 +16,83 @@ bandeja del sistema.
 - **Panel de estado** (negro y rojo): estado de cada control, batería, cantidad de cortes y
   el motivo de cada uno.
 - **Liviano:** corre como servicio, usa unos 4 MB de memoria y arranca con la PC.
-- **Más seguro que sudo:** el servicio corre como tu usuario, solo con los permisos de red que
-  Bluetooth exige, y no pide contraseña para encender o apagar.
+- **Sin root:** el servicio corre como tu usuario, solo con los permisos de red que exige
+  Bluetooth, y se enciende o apaga sin contraseña.
 
-## Instalación (desde el código fuente)
+## Instalación
 
 Necesitás [Rust](https://rustup.rs), `python3-gi` con `gir1.2-xapp-1.0` y `gir1.2-notify-0.7`,
-y un adaptador Bluetooth 5 con soporte LE.
+y un adaptador Bluetooth con soporte LE.
 
 ```sh
 git clone <URL-de-este-repositorio> padlink && cd padlink
-cargo build --release
-sudo sh packaging/linux/install-dev.sh
+(cd tools && cargo build --release)
+sudo sh tools/install.sh
 ```
 
 Después abrí **padlink** desde el menú. La primera vez, mantené apretado el botón de
 sincronización del control (arriba); las siguientes, apretá **Home**.
 
-Para quitarlo: `sudo sh packaging/linux/uninstall.sh`.
+Para actualizar, compilá de nuevo y repetí `sudo sh tools/install.sh`.
+Para quitarlo: `sudo sh tools/install.sh --uninstall`.
 
-## Estructura del código
+## Estructura
 
-Todo el código está en `src/`, con estructura MVC (`model`, `view`, `controller`). Ver
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```
+src/                      todo el código, con estructura MVC
+├── model/                lo que ES: protocolo del control, jugadores, batería, estado,
+│                         y el acceso al Bluetooth y al mando virtual
+├── view.rs, view/tray/   lo que SE VE: el archivo de estado y el panel (Python + GTK)
+├── controller/           lo que DECIDE: arranque, opciones, supervisor de jugadores, sesiones
+└── tests/                tests de varias capas (los de una sola pieza van junto a su código)
+tools/                    compilación (Cargo, versión de Rust, reglas de calidad) e instalador
+```
 
-## Cómo funciona
+Las dependencias van en un solo sentido: `controller` → `view` → `model`; el modelo no conoce
+a las otras capas.
 
-El Pro Controller de Switch 2 no usa el emparejamiento Bluetooth normal: habla Bluetooth LE
-con un protocolo propio. padlink se conecta directamente, traduce los botones y crea un mando
-virtual con `uinput`.
+Cómo fluyen los datos: el supervisor (`controller/manager.rs`) busca controles con
+`model/bluetooth`, les asigna un asiento de jugador (`model/player.rs`) y los inicializa
+(`controller/connection.rs`). La entrada, traducida por `model/protocol`, llega al mando
+virtual (`model/output/gamepad.rs`). Cada segundo se escribe una instantánea
+(`model/status.rs`) en `/run/padlink/status.json`, que el panel lee y muestra.
 
-La base es [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge), de Harvey (Cookiekira)
-y colaboradores, que resolvió el protocolo y la conexión. padlink agrega la salida como mando
-estándar, el soporte de varios controles, la lectura de batería, el registro del motivo de cada
-corte y el panel. Su documentación original está en [docs/](docs/).
+Para desarrollar: `cd tools && cargo test`. El test del mando virtual real se corre aparte
+con `cargo test uinput -- --ignored`.
 
 ## Limitaciones conocidas
 
 - **GL y GR** no los reconoce Steam para este modelo; fuera de Steam funcionan como botones
-  traseros con el mapeo incluido (`packaging/linux/sdl-mapping.sh`).
+  traseros, con el mapeo que instala `tools/install.sh`.
 - **Cortes de conexión:** con algunos adaptadores el enlace se corta cada tanto y se
   reconecta solo. El panel muestra el motivo.
-- **Vibración y giroscopio:** el puente original los soporta, pero no se expone aún en el mando
-  virtual.
-- Solo Linux (probado en Cinnamon; otros escritorios necesitan soporte de ícono de bandeja).
-- **El porcentaje de batería es aproximado** y se calcula a partir del voltaje.
+- **Vibración y giroscopio:** todavía no llegan al mando virtual.
+- **Solo Linux:** probado en Cinnamon; otros escritorios necesitan soporte de ícono de bandeja.
+- **La batería es aproximada:** se calcula a partir del voltaje.
 
-## Licencia
+## Historial
 
-GPL-3.0-or-later, igual que el proyecto del que parte. Ver [LICENSE.txt](LICENSE.txt) y
-[THIRD_PARTY.md](THIRD_PARTY.md).
+- **0.1.0:** primera versión, basada en ns2pro-bridge 0.4.1. Mando estándar que funciona en
+  cualquier juego, hasta 4 controles con luces de jugador, batería y aviso de batería baja,
+  motivo de cada desconexión, servicio sin root, ícono de bandeja y panel. Código en un único
+  paquete con estructura MVC.
+
+## Créditos y licencia
+
+padlink parte de [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge), de Harvey
+(Cookiekira) y colaboradores, que resolvió la conexión y el protocolo del control.
+
+- El dispositivo USB virtual (descriptores, informes, manejo de comandos y los datos de prueba
+  en `src/model/virtual_usb/fixtures/viiper`) deriva de [VIIPER](https://github.com/Alia5/VIIPER),
+  de Alia5 y colaboradores (GPL-3.0; revisión `70e533386271ef3f28a2e0ce0235ab0060d8c336` de
+  [Cookiekira/VIIPER](https://github.com/Cookiekira/VIIPER)).
+- El protocolo y el emparejamiento se basan en
+  [switch2_controller_research](https://github.com/ndeadly/switch2_controller_research).
+- El formato del controlador de Windows sigue a [usbip-win2](https://github.com/vadimgrn/usbip-win2)
+  (ABI v0.9.6.1–v0.9.8.1).
+
+Licencia: **GPL-3.0-or-later**, igual que los proyectos de los que parte. El texto está en
+[LICENSE.txt](LICENSE.txt) y es el mismo que el de VIIPER.
 
 *padlink no está afiliado a Nintendo. "Nintendo", "Switch" y "Pro Controller" son marcas de
 sus dueños.*

@@ -9,8 +9,7 @@ use ns2pro_bridge::controller::{app, options::Options};
 )]
 async fn main() -> std::process::ExitCode {
     let options = Options::parse();
-    #[cfg(target_os = "linux")]
-    if let Err(error) = ns2pro_bridge::controller::elevation::elevate() {
+    if let Err(error) = app::elevate() {
         eprintln!("could not elevate privileges: {error}");
         return std::process::ExitCode::FAILURE;
     }

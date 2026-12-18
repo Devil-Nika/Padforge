@@ -50,10 +50,10 @@ impl<'a, L: GattLink> Connection<'a, L> {
     }
     pub(crate) fn established(&self) {
         let report = self.link.connection_report();
-        crate::model::sync::lock(&self.channels.stats).connected(report);
+        crate::model::lock(&self.channels.stats).connected(report);
     }
     pub(crate) async fn disconnect(self) {
-        crate::model::sync::lock(&self.channels.stats).disconnected();
+        crate::model::lock(&self.channels.stats).disconnected();
         // Revoke callbacks before taking the watch lock for the final neutral sample.
         // Input callbacks check this same token under that lock.
         self.link.closed().cancel();
@@ -192,7 +192,7 @@ impl<'a, L: GattLink> Controller<'a, L> {
                                 )]
                                 let timestamp = origin.elapsed().as_micros() as u32;
                                 sample.motion_timestamp_us = timestamp;
-                                crate::model::sync::lock(&channels.stats).receipt(sample.seq);
+                                crate::model::lock(&channels.stats).receipt(sample.seq);
                             });
                         }
                         Err(error) => tracing::warn!(%error,"discarding malformed input"),
@@ -247,7 +247,7 @@ impl<'a, L: GattLink> Controller<'a, L> {
                         &command::rumble_packet(&v.left, &v.right),
                     )
                     .await?;
-                    crate::model::sync::lock(&channels.stats).rumble_written();
+                    crate::model::lock(&channels.stats).rumble_written();
                     next = tokio::time::Instant::now() + Duration::from_millis(20);
                 }
                 rumble.changed().await.map_err(|_| LinkError::Closed)?;
