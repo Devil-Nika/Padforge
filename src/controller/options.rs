@@ -25,7 +25,7 @@ pub struct Options {
     /// Remove the cached selection before reconnect supervision
     #[arg(long)]
     pub forget_device: bool,
-    /// Controller cache file for `--output usb` [default: /var/lib/ns2pro-bridge/controller-cache.json]
+    /// Controller cache file for `--output usb` [default: /var/lib/padforge/controller-cache.json]
     #[arg(long)]
     pub cache_file: Option<PathBuf>,
     /// Serve TCP USB/IP for manual/remote clients without attaching
@@ -42,10 +42,10 @@ pub struct Options {
     #[arg(long, default_value = "gamepad", value_parser = ["gamepad", "usb"])]
     pub output: String,
     /// Directory for the list of known controllers (gamepad mode)
-    #[arg(long, default_value = "/var/lib/padlink")]
+    #[arg(long, default_value = "/var/lib/padforge")]
     pub state_dir: PathBuf,
     /// Live status file read by the tray (gamepad mode)
-    #[arg(long, default_value = "/run/padlink/status.json")]
+    #[arg(long, default_value = "/run/padforge/status.json")]
     pub status_file: PathBuf,
     /// Hidden: scan briefly to check Bluetooth access, then exit.
     #[arg(long, hide = true)]
@@ -57,7 +57,7 @@ impl Options {
     pub fn cache_file(&self) -> PathBuf {
         self.cache_file
             .clone()
-            .unwrap_or_else(|| PathBuf::from("/var/lib/ns2pro-bridge/controller-cache.json"))
+            .unwrap_or_else(|| PathBuf::from("/var/lib/padforge/controller-cache.json"))
     }
 }
 fn parse_flags(s: &str) -> Result<u8, String> {
@@ -102,7 +102,7 @@ mod tests {
         let defaults = Options::try_parse_from(["bridge"]).unwrap();
         assert_eq!(
             defaults.cache_file(),
-            PathBuf::from("/var/lib/ns2pro-bridge/controller-cache.json")
+            PathBuf::from("/var/lib/padforge/controller-cache.json")
         );
         let options =
             Options::try_parse_from(["bridge", "--cache-file", "/tmp/controller.json"]).unwrap();

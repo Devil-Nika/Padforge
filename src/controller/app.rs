@@ -278,7 +278,7 @@ mod elevation {
         fn missing_log_filter_is_omitted_and_spaces_stay_in_one_argument() {
             let command = command(
                 true,
-                Path::new("/home/user/.cargo/bin/ns2pro-bridge"),
+                Path::new("/home/user/.cargo/bin/padforge"),
                 ["--cache-file", "/tmp/cache with spaces.json"].map(OsString::from),
                 None,
             );
@@ -288,7 +288,7 @@ mod elevation {
                 [
                     "--",
                     "/usr/bin/env",
-                    "/home/user/.cargo/bin/ns2pro-bridge",
+                    "/home/user/.cargo/bin/padforge",
                     "--cache-file",
                     "/tmp/cache with spaces.json"
                 ]

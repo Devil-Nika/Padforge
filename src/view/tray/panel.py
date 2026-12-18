@@ -12,9 +12,9 @@ from style import STATE_TEXT
 
 class Panel(Gtk.Window):
     def __init__(self, app):
-        super().__init__(title="padlink")
+        super().__init__(title="Padforge")
         self.app = app
-        self.get_style_context().add_class("padlink")
+        self.get_style_context().add_class("padforge")
         self.set_default_size(360, -1)
         self.set_resizable(False)
         self.set_keep_above(True)
@@ -27,7 +27,7 @@ class Panel(Gtk.Window):
         box.set_border_width(14)
         self.add(box)
         head = Gtk.Box(spacing=8)
-        title = Gtk.Label(label="PADLINK", xalign=0)
+        title = Gtk.Label(label="PADFORGE", xalign=0)
         title.get_style_context().add_class("title")
         self.summary = Gtk.Label(xalign=1)
         self.summary.get_style_context().add_class("muted")

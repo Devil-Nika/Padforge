@@ -1,4 +1,4 @@
-//! padlink: Switch 2 Pro Controllers over Bluetooth LE, as standard gamepads.
+//! Padforge: Switch 2 Pro Controllers over Bluetooth LE, as standard gamepads.
 //!
 //! The code follows an MVC layout, one directory per layer:
 //!
@@ -12,7 +12,7 @@
 //! Dependencies only point one way: `controller` → `view` → `model`.
 
 #[cfg(not(target_os = "linux"))]
-compile_error!("padlink only runs on Linux");
+compile_error!("Padforge only runs on Linux");
 
 pub mod controller;
 pub mod model;

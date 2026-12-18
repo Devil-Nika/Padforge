@@ -1,15 +1,15 @@
-"""Talks to the padlink service: reads its status file and turns it on and off."""
+"""Talks to the Padforge service: reads its status file and turns it on and off."""
 import json
 import os
 import subprocess
 import time
 
-UNIT = "padlink.service"
-STATUS = os.environ.get("PADLINK_STATUS", "/run/padlink/status.json")
+UNIT = "padforge.service"
+STATUS = os.environ.get("PADFORGE_STATUS", "/run/padforge/status.json")
 STALE_AFTER = 6
 
 
-STATUS = os.environ.get("PADLINK_STATUS", "/run/padlink/status.json")
+STATUS = os.environ.get("PADFORGE_STATUS", "/run/padforge/status.json")
 STALE_AFTER = 6
 
 
@@ -26,7 +26,7 @@ def read_status():
 
 
 def run(verb):
-    """Runs `systemctl <verb> padlink.service`; returns an error text, or None on success."""
+    """Runs `systemctl <verb> padforge.service`; returns an error text, or None on success."""
     result = subprocess.run(["systemctl", "--no-ask-password", verb, UNIT],
                             capture_output=True, text=True)
     return (result.stderr.strip() or "Error") if result.returncode else None

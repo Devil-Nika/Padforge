@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""padlink tray: icon and panel with the state of every connected controller.
+"""Padforge tray: icon and panel with the state of every connected controller.
 
-This folder is padlink's *view*:
+This folder is Padforge's *view*:
   service.py  reads the status file the service writes, and starts/stops it
   style.py    black-and-red theme and tray icons
   panel.py    the panel window
@@ -40,7 +40,7 @@ class Tray:
         install_css()
         self.panel = Panel(self)
         self.icon = XApp.StatusIcon()
-        self.icon.set_name("padlink")
+        self.icon.set_name("Padforge")
         self.icon.connect("activate", self.on_activate)
         self.menu = Gtk.Menu()
         self.lines = []
@@ -79,14 +79,14 @@ class Tray:
         self.last_key = key
         connected = [p for p in players if p["state"] == "connected"]
         if status is None:
-            path, tip = icon_path("off", "#555"), "padlink: apagado"
+            path, tip = icon_path("off", "#555"), "Padforge: apagado"
         elif connected:
             path = icon_path(f"on{len(connected)}", RED, str(len(connected)))
-            tip = "padlink: " + ", ".join(
+            tip = "Padforge: " + ", ".join(
                 f"J{p['player']} {p['battery_percent']}%" if p.get("battery_percent") is not None
                 else f"J{p['player']}" for p in connected)
         else:
-            path, tip = icon_path("wait", "#7a1410"), "padlink: esperando controles"
+            path, tip = icon_path("wait", "#7a1410"), "Padforge: esperando controles"
         self.icon.set_icon_name(path)
         self.icon.set_tooltip_text(tip)
         self.rebuild_menu(status, players)
@@ -99,7 +99,7 @@ class Tray:
                 if tag not in self.warned:
                     self.warned.add(tag)
                     Notify.Notification.new(
-                        "padlink", f"Jugador {p['player']}: batería baja ({pct}%)",
+                        "Padforge", f"Jugador {p['player']}: batería baja ({pct}%)",
                         "battery-caution").show()
             elif pct is not None and pct > LOW_BATTERY + 5:
                 self.warned.discard(tag)
@@ -131,7 +131,7 @@ class Tray:
     def toggle_service(self):
         error = service.run("start" if self.status is None else "stop")
         if error:
-            Notify.Notification.new("padlink", error, "dialog-error").show()
+            Notify.Notification.new("Padforge", error, "dialog-error").show()
         self.last_key = None
 
     def show_log(self):
@@ -146,7 +146,7 @@ def preview(png):
     child = panel.get_child()
     panel.remove(child)
     off = Gtk.OffscreenWindow()
-    off.get_style_context().add_class("padlink")
+    off.get_style_context().add_class("padforge")
     off.add(child)
     off.show_all()
     while Gtk.events_pending():
@@ -158,7 +158,7 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--preview":
         preview(sys.argv[2])
         return
-    Notify.init("padlink")
+    Notify.init("Padforge")
     Tray()
     Gtk.main()
 

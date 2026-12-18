@@ -292,7 +292,7 @@ impl Ns2ProDevice {
 pub fn flash_block(address: u32) -> [u8; 64] {
     let mut b = [0; 64];
     match address {
-        0x13000 => b[2..18].copy_from_slice(b"NS2PRO-BRIDGE-00"),
+        0x13000 => b[2..18].copy_from_slice(b"PADFORGE-USB-000"),
         0x13080 | 0x130c0 => {
             b[40..43].copy_from_slice(&pack_stick12(2048, 2048));
             b[43..46].copy_from_slice(&pack_stick12(2047, 2047));

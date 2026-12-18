@@ -12,7 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const NAME: &str = "padlink uinput smoke test";
+const NAME: &str = "padforge uinput smoke test";
 const EV_KEY: u16 = 1;
 const EV_ABS: u16 = 3;
 

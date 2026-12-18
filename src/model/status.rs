@@ -30,7 +30,7 @@ pub struct PlayerStatus {
 /// A snapshot of everything the user can see.
 #[derive(Debug, Serialize)]
 pub struct Status {
-    /// padlink version.
+    /// Padforge version.
     pub version: &'static str,
     /// Unix time of this snapshot.
     pub updated_unix: u64,

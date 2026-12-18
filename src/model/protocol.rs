@@ -2,7 +2,7 @@
 //!
 //! Nothing in this crate performs I/O, spawns tasks, reads clocks or draws
 //! randomness. Every type is a value or a state machine that is driven by the
-//! I/O shell in `ns2pro-bridge`, which keeps the protocol testable without
+//! I/O shell in Padforge, which keeps the protocol testable without
 //! hardware.
 
 #![forbid(unsafe_code)]

@@ -131,7 +131,7 @@ async fn identity_read_failure_uses_fallback_and_keeps_input_running() {
     let host = async {
         let identity = read_usb_identity(&mut peer).await;
         let mut expected = [0; 64];
-        expected[2..18].copy_from_slice(b"NS2PRO-BRIDGE-00");
+        expected[2..18].copy_from_slice(b"PADFORGE-USB-000");
         assert_eq!(identity, expected);
         assert!(!identity.windows(6).any(|bytes| bytes == b"VIIPER"));
         link.notify(&report());

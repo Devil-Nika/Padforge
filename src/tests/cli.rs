@@ -4,7 +4,7 @@ use crate::controller::options::Options;
 use clap::{Parser, error::ErrorKind};
 
 fn rejected(argument: &str) -> clap::Error {
-    Options::try_parse_from(["ns2pro-bridge", argument]).unwrap_err()
+    Options::try_parse_from(["padforge", argument]).unwrap_err()
 }
 
 #[test]
@@ -12,7 +12,7 @@ fn help_and_version_exit_successfully_with_their_text() {
     let help = rejected("--help");
     assert_eq!(help.kind(), ErrorKind::DisplayHelp);
     assert_eq!(help.exit_code(), 0);
-    assert!(help.to_string().contains("Usage: ns2pro-bridge"), "{help}");
+    assert!(help.to_string().contains("Usage: padforge"), "{help}");
 
     let version = rejected("--version");
     assert_eq!(version.kind(), ErrorKind::DisplayVersion);
@@ -20,7 +20,7 @@ fn help_and_version_exit_successfully_with_their_text() {
     assert!(
         version
             .to_string()
-            .contains(concat!("ns2pro-bridge ", env!("CARGO_PKG_VERSION"))),
+            .contains(concat!("padforge ", env!("CARGO_PKG_VERSION"))),
         "{version}"
     );
 }

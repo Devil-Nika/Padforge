@@ -1,6 +1,6 @@
-//! padlink entry point: parse options, elevate if needed, set up logging, run.
+//! Padforge entry point: parse options, elevate if needed, set up logging, run.
 use clap::Parser;
-use ns2pro_bridge::controller::{app, options::Options};
+use padforge::controller::{app, options::Options};
 
 #[tokio::main(flavor = "current_thread")]
 #[expect(

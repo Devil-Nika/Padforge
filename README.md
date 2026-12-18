@@ -1,4 +1,4 @@
-# padlink
+# Padforge
 
 Usá el **Pro Controller de Nintendo Switch 2 por Bluetooth en Linux**, en cualquier juego,
 con o sin Steam. Hasta 4 controles a la vez, con batería en pantalla y un ícono en la
@@ -25,12 +25,12 @@ Necesitás [Rust](https://rustup.rs), `python3-gi` con `gir1.2-xapp-1.0` y `gir1
 y un adaptador Bluetooth con soporte LE.
 
 ```sh
-git clone <URL-de-este-repositorio> padlink && cd padlink
+git clone https://github.com/Devil-Nika/Padforge.git && cd Padforge
 (cd tools && cargo build --release)
 sudo sh tools/install.sh
 ```
 
-Después abrí **padlink** desde el menú. La primera vez, mantené apretado el botón de
+Después abrí **Padforge** desde el menú. La primera vez, mantené apretado el botón de
 sincronización del control (arriba); las siguientes, apretá **Home**.
 
 Para actualizar, compilá de nuevo y repetí `sudo sh tools/install.sh`.
@@ -55,7 +55,7 @@ Cómo fluyen los datos: el supervisor (`controller/manager.rs`) busca controles 
 `model/bluetooth`, les asigna un asiento de jugador (`model/player.rs`) y los inicializa
 (`controller/connection.rs`). La entrada, traducida por `model/protocol`, llega al mando
 virtual (`model/output/gamepad.rs`). Cada segundo se escribe una instantánea
-(`model/status.rs`) en `/run/padlink/status.json`, que el panel lee y muestra.
+(`model/status.rs`) en `/run/padforge/status.json`, que el panel lee y muestra.
 
 Para desarrollar: `cd tools && cargo test`. El test del mando virtual real se corre aparte
 con `cargo test uinput -- --ignored`.
@@ -79,7 +79,7 @@ con `cargo test uinput -- --ignored`.
 
 ## Créditos y licencia
 
-padlink parte de [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge), de Harvey
+Padforge parte de [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge), de Harvey
 (Cookiekira) y colaboradores, que resolvió la conexión y el protocolo del control.
 
 - El dispositivo USB virtual (descriptores, informes, manejo de comandos y los datos de prueba
@@ -94,5 +94,5 @@ padlink parte de [ns2pro-bridge](https://github.com/Cookiekira/ns2pro-bridge), d
 Licencia: **GPL-3.0-or-later**, igual que los proyectos de los que parte. El texto está en
 [LICENSE.txt](LICENSE.txt) y es el mismo que el de VIIPER.
 
-*padlink no está afiliado a Nintendo. "Nintendo", "Switch" y "Pro Controller" son marcas de
+*Padforge no está afiliado a Nintendo. "Nintendo", "Switch" y "Pro Controller" son marcas de
 sus dueños.*

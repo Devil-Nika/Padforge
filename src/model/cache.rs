@@ -1,5 +1,5 @@
 //! Remembers controllers between runs: the last one used (`--output usb`), and
-//! every controller padlink has paired (`--output gamepad`). A fresh advertisement
+//! every controller Padforge has paired (`--output gamepad`). A fresh advertisement
 //! is still required before connecting.
 use crate::model::protocol::Address;
 use serde::{Deserialize, Serialize};
@@ -124,7 +124,7 @@ fn replace(from: &Path, to: &Path) -> io::Result<()> {
     std::fs::rename(from, to)
 }
 
-/// The list of controllers padlink has paired, kept in a small JSON file.
+/// The list of controllers Padforge has paired, kept in a small JSON file.
 #[derive(Debug)]
 pub struct Known(PathBuf);
 impl Known {

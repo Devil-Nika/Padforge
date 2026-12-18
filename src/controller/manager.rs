@@ -147,7 +147,7 @@ pub async fn run(
     }));
     tracing::info!(
         known = shared.borrow().known.len(),
-        "padlink supervisor started"
+        "Padforge supervisor started"
     );
     let status_path = options.status_file.clone();
     let scanning = Rc::new(std::cell::Cell::new(false));

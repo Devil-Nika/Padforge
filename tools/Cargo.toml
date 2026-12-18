@@ -1,20 +1,21 @@
 [package]
-name = "ns2pro-bridge"
-description = "padlink: use Switch 2 Pro Controllers over Bluetooth LE as standard gamepads on Linux"
+name = "padforge"
+description = "Padforge: use Switch 2 Pro Controllers over Bluetooth LE as standard gamepads on Linux"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/Devil-Nika/Padforge"
 readme = "../README.md"
 keywords = ["switch2", "controller", "bluetooth", "ble", "gamepad"]
 categories = ["hardware-support", "command-line-utilities"]
 
 [lib]
-name = "ns2pro_bridge"
+name = "padforge"
 path = "../src/lib.rs"
 
 [[bin]]
-name = "ns2pro-bridge"
+name = "padforge"
 path = "../src/main.rs"
 
 [dependencies]
@@ -51,8 +52,6 @@ missing_crate_level_docs = "warn"
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 nursery = { level = "warn", priority = -1 }
-# The repository URL goes in once the project has its own home on GitHub.
-cargo_common_metadata = "allow"
 cargo = { level = "warn", priority = -1 }
 # Futures are intentionally !Send: the bridge runs on a current-thread tokio runtime.
 future_not_send = "allow"
