@@ -83,12 +83,14 @@ struct UinputAbsSetup {
     absinfo: AbsInfo,
 }
 
-/// Same table as the kernel's `ns2_procon_mappings`: by printed label (A = BTN_A).
+/// The kernel's `ns2_procon_mappings` (A = BTN_A, by label), except X and Y.
 const BUTTONS: [(Buttons, u16); 17] = [
     (Buttons::A, BTN_SOUTH),
     (Buttons::B, BTN_EAST),
-    (Buttons::X, BTN_NORTH),
-    (Buttons::Y, BTN_WEST),
+    // X and Y deliberately differ from the kernel table: SDL and games read
+    // BTN_NORTH (BTN_X) as the left button, where the Switch prints Y.
+    (Buttons::Y, BTN_NORTH),
+    (Buttons::X, BTN_WEST),
     (Buttons::L, BTN_TL),
     (Buttons::R, BTN_TR),
     (Buttons::MINUS, BTN_SELECT),
