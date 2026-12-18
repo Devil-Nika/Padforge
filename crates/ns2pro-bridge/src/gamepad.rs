@@ -1,5 +1,6 @@
-//! Linux uinput gamepad: exposes the controller as a standard evdev gamepad with the
-//! Xbox 360 layout, so native games, SDL, Wine/Proton and emulators work without Steam.
+//! Linux uinput gamepad: exposes the controller exactly as the mainline kernel driver
+//! (hid-nintendo) exposes a wired Switch 2 Pro Controller, so native games, SDL,
+//! Wine/Proton and emulators see a Nintendo Pro Controller without Steam.
 #![expect(
     unsafe_code,
     clippy::as_conversions,
@@ -21,10 +22,8 @@ const SYN_REPORT: u16 = 0;
 
 const ABS_X: u16 = 0x00;
 const ABS_Y: u16 = 0x01;
-const ABS_Z: u16 = 0x02;
 const ABS_RX: u16 = 0x03;
 const ABS_RY: u16 = 0x04;
-const ABS_RZ: u16 = 0x05;
 const ABS_HAT0X: u16 = 0x10;
 const ABS_HAT0Y: u16 = 0x11;
 
@@ -39,9 +38,12 @@ const BTN_START: u16 = 0x13b;
 const BTN_MODE: u16 = 0x13c;
 const BTN_THUMBL: u16 = 0x13d;
 const BTN_THUMBR: u16 = 0x13e;
-/// Extra buttons (Capture, C, GL, GR) go to the trigger-happy range, which SDL
-/// and Steam expose as additional buttons without disturbing the Xbox layout.
-const BTN_TRIGGER_HAPPY1: u16 = 0x2c0;
+const BTN_C: u16 = 0x132;
+const BTN_TL2: u16 = 0x138;
+const BTN_TR2: u16 = 0x139;
+const KEY_RECORD: u16 = 0xa7;
+const BTN_GRIPL: u16 = 0x224;
+const BTN_GRIPR: u16 = 0x225;
 
 const UI_DEV_CREATE: libc::c_ulong = 0x5501;
 const UI_DEV_DESTROY: libc::c_ulong = 0x5502;
@@ -81,11 +83,10 @@ struct UinputAbsSetup {
     absinfo: AbsInfo,
 }
 
-/// Positional mapping: the button in the Xbox position, not the printed letter,
-/// so "bottom = confirm" matches what PC games expect.
-const BUTTONS: [(Buttons, u16); 15] = [
-    (Buttons::B, BTN_SOUTH),
-    (Buttons::A, BTN_EAST),
+/// Same table as the kernel's `ns2_procon_mappings`: by printed label (A = BTN_A).
+const BUTTONS: [(Buttons, u16); 17] = [
+    (Buttons::A, BTN_SOUTH),
+    (Buttons::B, BTN_EAST),
     (Buttons::X, BTN_NORTH),
     (Buttons::Y, BTN_WEST),
     (Buttons::L, BTN_TL),
@@ -95,10 +96,12 @@ const BUTTONS: [(Buttons, u16); 15] = [
     (Buttons::HOME, BTN_MODE),
     (Buttons::LEFT_STICK, BTN_THUMBL),
     (Buttons::RIGHT_STICK, BTN_THUMBR),
-    (Buttons::CAPTURE, BTN_TRIGGER_HAPPY1),
-    (Buttons::C, BTN_TRIGGER_HAPPY1 + 1),
-    (Buttons::GL, BTN_TRIGGER_HAPPY1 + 2),
-    (Buttons::GR, BTN_TRIGGER_HAPPY1 + 3),
+    (Buttons::ZL, BTN_TL2),
+    (Buttons::ZR, BTN_TR2),
+    (Buttons::CAPTURE, KEY_RECORD),
+    (Buttons::C, BTN_C),
+    (Buttons::GL, BTN_GRIPL),
+    (Buttons::GR, BTN_GRIPR),
 ];
 
 /// A created uinput device; destroyed on drop.
@@ -136,12 +139,10 @@ impl Gamepad {
             ioctl(&file, UI_SET_KEYBIT, code.into())?;
         }
         let axes = [
-            (ABS_X, -32768, 32767, 16, 128),
-            (ABS_Y, -32768, 32767, 16, 128),
-            (ABS_RX, -32768, 32767, 16, 128),
-            (ABS_RY, -32768, 32767, 16, 128),
-            (ABS_Z, 0, 255, 0, 0),
-            (ABS_RZ, 0, 255, 0, 0),
+            (ABS_X, -32768, 32767, 32, 128),
+            (ABS_Y, -32768, 32767, 32, 128),
+            (ABS_RX, -32768, 32767, 32, 128),
+            (ABS_RY, -32768, 32767, 32, 128),
             (ABS_HAT0X, -1, 1, 0, 0),
             (ABS_HAT0Y, -1, 1, 0, 0),
         ];
@@ -161,12 +162,12 @@ impl Gamepad {
             ioctl(&file, UI_ABS_SETUP, &raw const setup as libc::c_ulong)?;
         }
         let mut setup = UinputSetup {
-            // Xbox 360 identity: every SDL, Wine and game mapping database knows it.
+            // Identity of the wired controller (USB 057e:2069, bcdDevice 1.01).
             id: InputId {
                 bustype: BUS_USB,
-                vendor: 0x045e,
-                product: 0x028e,
-                version: 0x0114,
+                vendor: 0x057e,
+                product: 0x2069,
+                version: 0x0101,
             },
             name: [0; 80],
             ff_effects_max: 0,
@@ -208,9 +209,6 @@ impl Gamepad {
         abs(ABS_Y, -axis(state.left_stick.y), -axis(previous.left_stick.y));
         abs(ABS_RX, axis(state.right_stick.x), axis(previous.right_stick.x));
         abs(ABS_RY, -axis(state.right_stick.y), -axis(previous.right_stick.y));
-        let trigger = |s: &InputState, b| if s.buttons.contains(b) { 255 } else { 0 };
-        abs(ABS_Z, trigger(state, Buttons::ZL), trigger(&previous, Buttons::ZL));
-        abs(ABS_RZ, trigger(state, Buttons::ZR), trigger(&previous, Buttons::ZR));
         let hat = |s: &InputState, neg, pos| {
             i32::from(s.buttons.contains(pos)) - i32::from(s.buttons.contains(neg))
         };

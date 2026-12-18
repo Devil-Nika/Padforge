@@ -423,7 +423,7 @@ pub async fn run(
                         continue;
                     }
                     Err(error) => {
-                        tracing::debug!(%error, "scan failed; retrying");
+                        tracing::warn!(%error, "scan failed; retrying");
                         tokio::select! {
                             () = cancel.cancelled() => break,
                             () = tokio::time::sleep(Duration::from_secs(2)) => {}
@@ -461,8 +461,8 @@ pub async fn run(
                 if created {
                     // The gamepad lives as long as the player slot, so games keep the same
                     // device (and player order) across reconnections.
-                    let name = format!("Pro Controller 2 - Jugador {}", index + 1);
-                    match Gamepad::create(&name) {
+                    let name = "Nintendo Switch 2 Pro Controller";
+                    match Gamepad::create(name) {
                         Ok(pad) => {
                             let channels = shared.borrow().slots[index]
                                 .as_ref()

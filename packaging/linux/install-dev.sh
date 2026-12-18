@@ -22,6 +22,11 @@ runuser -u "$user" -- mkdir -p "$home/.config/autostart" "$home/.local/share/app
 subst "$here/padlink-tray.desktop.in" | runuser -u "$user" -- tee "$home/.config/autostart/padlink-tray.desktop" >/dev/null
 subst "$here/padlink-tray.desktop.in" | runuser -u "$user" -- tee "$home/.local/share/applications/padlink-tray.desktop" >/dev/null
 
+# Mapeo SDL para juegos con SDL viejo
+runuser -u "$user" -- mkdir -p "$home/.config/padlink"
+runuser -u "$user" -- cp "$here/sdl-mapping.sh" "$home/.config/padlink/sdl-mapping.sh"
+grep -q padlink "$home/.profile" 2>/dev/null || printf '\n# padlink: mapeo de botones del Pro Controller 2\n[ -f "$HOME/.config/padlink/sdl-mapping.sh" ] && . "$HOME/.config/padlink/sdl-mapping.sh"\n' >> "$home/.profile"
+
 # Reemplaza al puente anterior (terminal y acceso directo)
 pkill -INT -x ns2pro-bridge || true
 sleep 1
